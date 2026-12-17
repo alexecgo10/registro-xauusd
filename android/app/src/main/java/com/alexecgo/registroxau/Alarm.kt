@@ -70,10 +70,15 @@ object Alarm {
             .setFullScreenIntent(full, true)
             .setContentIntent(full)
             .setDeleteIntent(stop)
-            .addAction(0, "Parar alarma", stop)
+            .addAction(0, "⏹  Parar alarma", stop)
             .build()
         try { NotificationManagerCompat.from(c).notify(NOTIF_ID, n) } catch (e: SecurityException) { }
 
+        // Con permiso para mostrarse encima de otras apps, la pantalla de alarma se abre siempre,
+        // también con el móvil desbloqueado (si no, Android solo enseña el aviso arriba).
+        if (android.provider.Settings.canDrawOverlays(c)) {
+            try { c.startActivity(Intent(c, AlarmActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_USER_ACTION)) } catch (e: Exception) { }
+        }
         playLoop(c)
         handler.removeCallbacks(autoStop)
         handler.postDelayed(autoStop, MAX_MS)

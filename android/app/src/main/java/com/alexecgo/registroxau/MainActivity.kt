@@ -190,6 +190,10 @@ class MainActivity : AppCompatActivity() {
                 startActivity(Intent("android.settings.MANAGE_APP_USE_FULL_SCREEN_INTENT").setData(Uri.parse("package:$packageName")))
             } catch (e: Exception) { openAppNotificationSettings() }
         }
+        findViewById<Button>(R.id.btnOverlay).setOnClickListener {
+            try { startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))) }
+            catch (e: Exception) { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))) }
+        }
         findViewById<Button>(R.id.btnGoogle).setOnClickListener {
             if (googleEmail.isNotEmpty()) {
                 loadWeb(); web.evaluateJavascript("window.appSignOut && window.appSignOut()", null)
@@ -490,6 +494,7 @@ class MainActivity : AppCompatActivity() {
         row(R.id.txtBattery, R.id.btnBattery, batteryOk, "Batería sin restricciones")
         row(R.id.txtLive, R.id.btnLive, canPostPromoted(), "Actualizaciones en directo (isla)")
         row(R.id.txtFullScreen, R.id.btnFullScreen, fsOk, "Alarma a pantalla completa")
+        row(R.id.txtOverlay, R.id.btnOverlay, Settings.canDrawOverlays(this), "Abrir la alarma con el móvil desbloqueado")
 
         findViewById<TextView>(R.id.txtGoogle).text = when {
             googleEmail.isNotEmpty() -> googleEmail

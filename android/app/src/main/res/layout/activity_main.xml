@@ -364,6 +364,8 @@
                         <Button android:id="@+id/btnLive" style="@style/BtnTonal" android:text="Activar actualizaciones en directo" />
                         <TextView android:id="@+id/txtFullScreen" style="@style/Line" />
                         <Button android:id="@+id/btnFullScreen" style="@style/BtnTonal" android:text="Permitir alarma a pantalla completa" />
+                        <TextView android:id="@+id/txtOverlay" style="@style/Line" />
+                        <Button android:id="@+id/btnOverlay" style="@style/BtnTonal" android:text="Permitir abrir la alarma encima de otras apps" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
