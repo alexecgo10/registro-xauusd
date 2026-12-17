@@ -24,6 +24,20 @@ import org.json.JSONObject
 
 /** Notificación fija con la señal abierta y avisos con sonido. */
 object Notifier {
+    private var big: android.graphics.Bitmap? = null
+    /** Imagen propia de la notificación: HyperOS 4 la muestra en lugar del icono con marco blanco. */
+    fun largeIcon(ctx: Context): android.graphics.Bitmap? = big ?: try {
+        val src = android.graphics.BitmapFactory.decodeResource(ctx.resources, R.drawable.notif_large)
+        val out = android.graphics.Bitmap.createBitmap(src.width, src.height, android.graphics.Bitmap.Config.ARGB_8888)
+        val cv = android.graphics.Canvas(out)
+        val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+        val r = src.width * 0.22f
+        cv.drawRoundRect(0f, 0f, src.width.toFloat(), src.height.toFloat(), r, r, p)
+        p.xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.SRC_IN)
+        cv.drawBitmap(src, 0f, 0f, p)
+        out.also { big = it }
+    } catch (e: Exception) { null }
+
     const val ONGOING_ID = 1001
     const val FLOAT_ID = 1004
     private const val ALERT_ID = 1002
@@ -131,6 +145,7 @@ object Notifier {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
         val n = NotificationCompat.Builder(ctx, CH_ONGOING)
+            .setLargeIcon(Notifier.largeIcon(ctx))
             .setSmallIcon(if (s.side == "BUY") R.drawable.ic_up else R.drawable.ic_down)
             .setContentTitle(title(s))
             .setContentText(body(s))
@@ -164,6 +179,7 @@ object Notifier {
         )
         val body = lines.joinToString("\n").ifEmpty { "Operaciones abiertas (Myfxbook)" }
         val n = NotificationCompat.Builder(ctx, CH_ONGOING)
+            .setLargeIcon(Notifier.largeIcon(ctx))
             .setSmallIcon(R.drawable.ic_stat_signal)
             .setContentTitle("$emoji Flotante ${money(f)}")
             .setContentText(body)
@@ -246,6 +262,7 @@ object Notifier {
         ensureChannels(ctx)
         if (!canNotify(ctx)) return
         val n = NotificationCompat.Builder(ctx, CH_QUIET)
+            .setLargeIcon(Notifier.largeIcon(ctx))
             .setSmallIcon(R.drawable.ic_stat_signal)
             .setContentTitle(title)
             .setContentText(text)
@@ -264,6 +281,7 @@ object Notifier {
         if (allowAlarm && store.alarmActive()) { Alarm.start(ctx, title, text); return }
         if (canNotify(ctx)) {
             val n = NotificationCompat.Builder(ctx, CH_ALERT)
+                .setLargeIcon(Notifier.largeIcon(ctx))
                 .setSmallIcon(R.drawable.ic_stat_signal)
                 .setContentTitle(title)
                 .setContentText(text)

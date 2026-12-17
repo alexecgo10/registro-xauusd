@@ -60,6 +60,7 @@ object Alarm {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
         val n = NotificationCompat.Builder(c, CH)
+            .setLargeIcon(Notifier.largeIcon(c))
             .setSmallIcon(R.drawable.ic_stat_signal)
             .setContentTitle("⏰ $title")
             .setContentText(text)
